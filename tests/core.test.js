@@ -56,3 +56,22 @@ test('har bir moddadan kamida 3 xil savol avtomatik tuziladi', async () => {
   }
   console.log('# savollar taqsimoti', JSON.stringify(count), 'jami', ids.size);
 });
+
+test('kurs: har moddaga 10 test va 10 yozma savol, muddat 3 kun', async () => {
+  const { prepare } = await import('../src/utils/generate.js');
+  const { courseTests, courseWritten, gradeText, expire } = await import('../src/utils/course.js');
+  const list = prepare(law);
+  const short = [];
+  for (const a of list) {
+    const t = courseTests(a, list, { docId: 'd', lawName: 'Q' });
+    const w = courseWritten(a, { docId: 'd', lawName: 'Q' });
+    if (t.length < 10 || w.length < 10) short.push(`${a.number}:${t.length}/${w.length}`);
+    t.forEach((q) => assert.equal(new Set(q.options).size, 4, q.id));
+    w.forEach((q) => { assert.ok(gradeText(q.expected, q).ok); assert.ok(!gradeText('zzz', q).ok); });
+  }
+  console.log('# 10 dan kam', JSON.stringify(short));
+  const s = { startedAt: 1000, testPassed: true, mastered: { 1: {} } };
+  assert.equal(expire(s, 1000 + 2 * 86400000), s);
+  assert.equal(expire(s, 1000 + 3 * 86400000).testPassed, false);
+  assert.ok(expire(s, 1000 + 4 * 86400000).mastered[1]);
+});

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Icon from './Icons.jsx';
 
-const TITLES = { test: 'Test ishlash', written: 'Yozma savol-javob', laws: 'Qonunlar va kodekslar', articles: 'Moddalarni o‘rganish', upload: 'PDF yuklash', results: 'Natijalarim', mistakes: 'Xatolar ustida ishlash' };
+const TITLES = { course: 'Bosqichma-bosqich o‘rganish', study: 'Modda', test: 'Test ishlash', written: 'Yozma savol-javob', laws: 'Qonunlar va kodekslar', articles: 'Moddalarni o‘rganish', upload: 'Ma’lumot qo‘shish', results: 'Natijalarim', mistakes: 'Xatolar ustida ishlash' };
 const TABS = [['/', 'home', 'Bosh sahifa'], ['/test', 'test', 'Test'], ['/written', 'pen', 'Yozma'], ['/laws', 'book', 'Qonunlar'], ['/results', 'chart', 'Natijalar']];
 
 export default function Layout() {

@@ -1,5 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
+import Course from './pages/Course.jsx';
+import Study from './pages/Study.jsx';
 import Articles from './pages/Articles.jsx';
 import Home from './pages/Home.jsx';
 import Laws, { DocumentView } from './pages/Laws.jsx';
@@ -15,6 +17,8 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="course" element={<Course />} />
+          <Route path="study/:number" element={<Study />} />
           <Route path="test" element={<Test />} />
           <Route path="written" element={<Written />} />
           <Route path="laws" element={<Laws />} />

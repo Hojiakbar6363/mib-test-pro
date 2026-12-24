@@ -76,3 +76,4 @@ fieldset{border:0;min-width:0}legend{font-weight:600;font-size:.92rem}
 .tinted .num{background:var(--edge);color:#fff}.tinted .tile small{color:var(--ink)}
 .question h2,.pre{white-space:pre-line}
 .badge.warn{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.tile.locked{opacity:.5}.card>.tag{display:inline-block;margin:4px 6px 0 0}

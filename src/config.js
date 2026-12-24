@@ -10,3 +10,6 @@ export const DEFAULT_KEYWORDS = [
 ];
 
 export const OFFICIAL_SOURCE_URL = 'https://lex.uz';
+
+// Bosqichma-bosqich o‘rganish qoidalari (shu yerdan o‘zgartiriladi)
+export const COURSE = { questions: 10, passTests: 8, passWritten: 8, days: 3 };

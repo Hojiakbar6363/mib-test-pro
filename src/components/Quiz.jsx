@@ -5,7 +5,7 @@ import { percent, recordAnswer, recordSession } from '../services/stats.js';
 import { articleColor } from '../utils/color.js';
 import { Citation, Badge, Stat } from './ui.jsx';
 
-export default function Quiz({ questions, title, onExit }) {
+export default function Quiz({ questions, title, onExit, onFinish, onAnswer, track = true }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(null);
   const [right, setRight] = useState(0);
@@ -17,12 +17,14 @@ export default function Quiz({ questions, title, onExit }) {
     if (picked !== null) return;
     setPicked(i);
     if (i === q.correct) setRight((r) => r + 1);
-    recordAnswer(q.id, i === q.correct);
+    recordAnswer(q.id, i === q.correct, track);
+    onAnswer?.(i === q.correct);
   };
 
   const next = () => {
     if (index + 1 < total) { setIndex(index + 1); setPicked(null); window.scrollTo(0, 0); return; }
     recordSession({ title, total, correct: right });
+    if (onFinish) { onFinish(right, total); return; }
     setDone(true);
   };
 

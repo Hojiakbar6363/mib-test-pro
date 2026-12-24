@@ -4,11 +4,11 @@ const EMPTY = { answered: 0, correct: 0, wrong: 0, mistakes: {}, sessions: [], w
 export const statsStore = createStore('mtp.stats', EMPTY);
 
 /** Har bir javob darhol yoziladi. Xato savol to‘g‘ri yechilsa, xatolar ro‘yxatidan chiqadi. */
-export function recordAnswer(id, isCorrect) {
+export function recordAnswer(id, isCorrect, track = true) {
   statsStore.set((s) => {
     const mistakes = { ...s.mistakes };
     if (isCorrect) delete mistakes[id];
-    else mistakes[id] = (mistakes[id] || 0) + 1;
+    else if (track) mistakes[id] = (mistakes[id] || 0) + 1;
     return {
       ...s, mistakes,
       answered: s.answered + 1,

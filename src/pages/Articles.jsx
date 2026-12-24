@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import QuestionForm from '../components/QuestionForm.jsx';
 import { Empty } from '../components/ui.jsx';
 import { DEFAULT_KEYWORDS } from '../config.js';
@@ -25,6 +25,13 @@ export default function Articles() {
 
   if (doc === false) return <Empty>Hujjat topilmadi. U o‘chirilgan yoki boshqa qurilmada saqlangan.</Empty>;
   if (!doc || doc.id !== id) return <p className="muted">Yuklanmoqda…</p>;
+  // Ichki qonun moddalari faqat tartib bilan ochiladi
+  if (doc.builtin) return number ? <Navigate replace to={`/study/${encodeURIComponent(number)}`} /> : (
+    <div className="stack">
+      <Link className="btn gold" to="/course">Qonun moddalari — bosqichma-bosqich</Link>
+      {docs?.filter((d) => !d.builtin).map((d) => <Link key={d.id} className="btn outline" to={`/articles/${d.id}`}>{d.name}</Link>)}
+    </div>
+  );
   if (number) return <Article doc={doc} articles={articles} number={number} />;
 
   return (

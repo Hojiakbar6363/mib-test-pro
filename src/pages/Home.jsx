@@ -5,11 +5,12 @@ import { percent, statsStore } from '../services/stats.js';
 import { useStore } from '../services/store.js';
 
 const MENU = [
+  ['/course', 'article', 'Bosqichma-bosqich o‘rganish', '1-moddadan tartib bilan'],
   ['/test', 'test', 'Test ishlash', '4 variantli savollar'],
   ['/written', 'pen', 'Yozma savol-javob', 'Javobni o‘zingiz yozing'],
   ['/laws', 'book', 'Qonunlar va kodekslar', 'Hujjatlarni o‘qish'],
   ['/articles', 'article', 'Moddalarni o‘rganish', 'Moddama-modda'],
-  ['/upload', 'upload', 'PDF yuklash', 'PDF, TXT va savollar'],
+  ['/upload', 'upload', 'Ma’lumot qo‘shish', 'Matn, fayl va savollar'],
   ['/results', 'chart', 'Natijalarim', 'Statistika va tarix'],
   ['/mistakes', 'repeat', 'Xatolar ustida ishlash', 'Qayta yeching'],
 ];

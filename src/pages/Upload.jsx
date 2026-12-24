@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { saveDocument } from '../services/documents.js';
 import { importDocument } from '../services/importFile.js';
 import { addQuestions, clearCustomQuestions, customStore } from '../services/questions.js';
 import { useStore } from '../services/store.js';
@@ -17,6 +18,29 @@ function download(name, data) {
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function TextForm() {
+  const [name, setName] = useState('');
+  const [text, setText] = useState('');
+  const [saved, setSaved] = useState(null);
+  const save = async () => {
+    const id = `d${Date.now().toString(36)}`;
+    try {
+      await saveDocument({ id, name: name.trim(), type: 'txt', text, added: Date.now() });
+      setSaved({ id }); setName(''); setText('');
+    } catch { setSaved({ error: true }); }
+  };
+  return (
+    <div className="card stack">
+      <h2>Matn kiritish</h2>
+      <label>Nomi<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <label>Matn<textarea rows="6" value={text} onChange={(e) => setText(e.target.value)} placeholder="Yangi ma’lumotni yozing yoki joylashtiring…" /></label>
+      <button className="btn gold" disabled={!name.trim() || !text.trim()} onClick={save}>Saqlash</button>
+      {saved?.id && <Link to={`/laws/${saved.id}`}>Saqlandi. Ochish →</Link>}
+      {saved?.error && <p className="error">Saqlab bo‘lmadi.</p>}
+    </div>
+  );
 }
 
 export default function Upload() {
@@ -46,6 +70,7 @@ export default function Upload() {
 
   return (
     <div className="stack">
+      <TextForm />
       <div className="card stack">
         <h2>Qonun hujjati</h2>
         <label className="drop">

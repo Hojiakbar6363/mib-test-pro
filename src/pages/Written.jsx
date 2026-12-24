@@ -3,6 +3,7 @@ import { Citation, Badge } from '../components/ui.jsx';
 import { gradeAnswer } from '../services/grading.js';
 import { useQuestions } from '../services/questions.js';
 import { recordWritten } from '../services/stats.js';
+import { courseStore, isOpen } from '../services/course.js';
 import { generateWritten } from '../services/generated.js';
 import { articleColor } from '../utils/color.js';
 import { shuffle } from '../utils/text.js';
@@ -56,7 +57,7 @@ function Task({ q }) {
 export default function Written() {
   const { written: ready } = useQuestions();
   const [auto] = useState(generateWritten);
-  const written = [...ready, ...auto];
+  const written = [...ready, ...auto].filter((q) => q.source.docId !== 'ijro-qonuni' || isOpen(courseStore.get(), q.source.article));
   // Har kirganda yangi tartib
   const [order, setOrder] = useState(() => shuffle(written.map((q) => q.id)));
   const [i, setI] = useState(0);
