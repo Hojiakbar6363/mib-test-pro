@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-apk
+android/build
+*.keystore
+*.apk
+.env
