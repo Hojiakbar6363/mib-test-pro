@@ -75,3 +75,21 @@ test('kurs: har moddaga 10 test va 10 yozma savol, muddat 3 kun', async () => {
   assert.equal(expire(s, 1000 + 3 * 86400000).testPassed, false);
   assert.ok(expire(s, 1000 + 4 * 86400000).mastered[1]);
 });
+
+test('keyingi mashqda savollar yangilanadi', async () => {
+  const { prepare } = await import('../src/utils/generate.js');
+  const { courseTests, courseWritten } = await import('../src/utils/course.js');
+  const list = prepare(law);
+  let repeats = 0;
+  for (const a of list) {
+    const meta = { docId: 'd', lawName: 'Q' };
+    const t1 = courseTests(a, list, meta);
+    const t2 = courseTests(a, list, meta, [], 10, new Set(t1.map((q) => q.id)));
+    const w1 = courseWritten(a, meta);
+    const w2 = courseWritten(a, meta, 10, new Set(w1.map((q) => q.text)));
+    assert.equal(t2.length, 10, a.number);
+    assert.equal(w2.length, 10, a.number);
+    repeats += t2.filter((q) => t1.some((x) => x.id === q.id)).length + w2.filter((q) => w1.some((x) => x.text === q.text)).length;
+  }
+  console.log('# takrorlanish', repeats, '/', list.length * 20);
+});

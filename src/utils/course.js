@@ -24,7 +24,7 @@ const banks = new WeakMap();
 const bankOf = (articles) => banks.get(articles) ?? banks.set(articles, wordBank(articles)).get(articles);
 
 /** Bitta moddadan n ta test. Har chaqiriqda boshqa tanlov. */
-export function courseTests(a, articles, meta, custom = [], n = COURSE.questions) {
+export function courseTests(a, articles, meta, custom = [], n = COURSE.questions, seen = new Set()) {
   const bank = bankOf(articles);
   const all = [...bank.values()].flatMap((s) => [...s]);
   const source = { docId: meta.docId, lawName: meta.lawName, article: a.number };
@@ -34,8 +34,9 @@ export function courseTests(a, articles, meta, custom = [], n = COURSE.questions
   }));
   const made = [];
   const used = new Set();
-  // Avval har xil so‘zlar, gaplar bo‘yicha aralash
-  for (const g of shuffle(gaps)) {
+  // Yaqinda berilgan savollar oxiriga suriladi, qolganlari aralash
+  const fresh = (list, key) => shuffle(list).sort((x, y) => seen.has(key(x)) - seen.has(key(y)));
+  for (const g of fresh(gaps, (g) => `c-${a.number}-${g.si}-${g.wi}`)) {
     if (made.length >= n) break;
     const low = g.w.toLowerCase();
     if (used.has(low)) continue;
@@ -54,12 +55,16 @@ export function courseTests(a, articles, meta, custom = [], n = COURSE.questions
   }
   const general = questionsFor(a, articles, meta).filter((q) => !q.id.includes('-gap'));
   const own = custom.filter((q) => q.source.docId === meta.docId && q.source.article === a.number);
-  const first = shuffle([...own, ...general]).slice(0, n);
+  const ready = [...own, ...general];
+  let first = shuffle(ready.filter((q) => !seen.has(q.id))).slice(0, n);
+  // Yangi savollar yetmasa, avval berilganlari bilan to‘ldiriladi
+  const missing = n - first.length - made.length;
+  if (missing > 0) first = [...first, ...shuffle(ready.filter((q) => seen.has(q.id))).slice(0, missing)];
   return shuffle([...first, ...made.slice(0, n - first.length)]);
 }
 
 /** Bitta moddadan n ta yozma savol. */
-export function courseWritten(a, meta, n = COURSE.questions) {
+export function courseWritten(a, meta, n = COURSE.questions, seen = new Set()) {
   const title = { kind: 'title', text: `${a.number}-moddaning nomini yozing.`, expected: a.title, min: 0.65 };
   const cont = [];
   const miss = [];
@@ -80,9 +85,13 @@ export function courseWritten(a, meta, n = COURSE.questions) {
     }
   }
   const unique = (list) => [...new Map(list.map((q) => [q.text, q])).values()];
-  const c = shuffle(unique(cont)).slice(0, 5);
-  const m = shuffle(unique(miss)).slice(0, n - 1 - c.length);
-  return shuffle([title, ...c, ...m]);
+  const fresh = (list) => shuffle(unique(list)).sort((x, y) => seen.has(x.text) - seen.has(y.text));
+  const t = seen.has(title.text) ? [] : [title];
+  const c = fresh(cont).slice(0, 5);
+  const m = fresh(miss).slice(0, n - t.length - c.length);
+  const set = [...t, ...c, ...m];
+  if (set.length < n) set.push(...fresh([title, ...cont]).filter((q) => !set.some((x) => x.text === q.text)).slice(0, n - set.length));
+  return shuffle(set);
 }
 
 /** Javobdagi so‘zlar kutilgan matnni qanchalik qamraydi (ma’noni emas, so‘zlarni tekshiradi). */

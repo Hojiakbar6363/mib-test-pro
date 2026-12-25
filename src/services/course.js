@@ -3,7 +3,7 @@ import { lawArticles } from './generated.js';
 import { dayKey, expire } from '../utils/course.js';
 
 export const courseStore = createStore('mtp.course', {
-  mastered: {}, startedAt: null, testPassed: false, writtenPassed: false, session: null, days: {},
+  mastered: {}, history: {}, startedAt: null, testPassed: false, writtenPassed: false, session: null, days: {},
 });
 
 export const currentIndex = (s) => {
@@ -43,3 +43,10 @@ export function pass(kind, number, skipped = false) {
     return skipped ? done : withDay(done, (d) => ({ mastered: [...d.mastered, number] }));
   });
 }
+
+// Har modda bo‘yicha oxirgi savollar eslab qolinadi, keyingi mashqda takrorlanmasligi uchun.
+export const seenOf = (key, kind) => new Set(courseStore.get().history[key]?.[kind] ?? []);
+export const remember = (key, kind, items) => courseStore.set((s) => ({
+  ...s,
+  history: { ...s.history, [key]: { ...s.history[key], [kind]: [...items, ...(s.history[key]?.[kind] ?? [])].slice(0, 30) } },
+}));

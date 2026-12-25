@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import QuestionForm from '../components/QuestionForm.jsx';
 import Quiz from '../components/Quiz.jsx';
+import WrittenSet from '../components/WrittenSet.jsx';
 import { Empty } from '../components/ui.jsx';
 import { COURSE } from '../config.js';
-import { checkDeadline, courseStore, currentIndex, isOpen, logAnswers, pass, saveSession, startClock } from '../services/course.js';
+import { checkDeadline, courseStore, currentIndex, isOpen, logAnswers, pass, remember, saveSession, seenOf, startClock } from '../services/course.js';
 import { isChanged, lawArticles, lawMeta } from '../services/generated.js';
 import { customStore } from '../services/questions.js';
 import { useStore } from '../services/store.js';
 import { articleColor } from '../utils/color.js';
-import { courseTests, courseWritten, gradeText } from '../utils/course.js';
+import { courseTests, courseWritten } from '../utils/course.js';
 
 export default function Study() {
   const { number } = useParams();
@@ -36,12 +37,20 @@ function Article({ number }) {
 
   const startTests = () => {
     if (current) startClock();
-    setTests(courseTests(a, lawArticles, lawMeta, customStore.get().tests));
+    const set = courseTests(a, lawArticles, lawMeta, customStore.get().tests, undefined, seenOf(number, 't'));
+    remember(number, 't', set.map((q) => q.id));
+    setTests(set);
     setMessage(''); setMode('test');
   };
-  const startWritten = () => {
+  // Tugallanmagan to‘plam bo‘lsa davom etadi, aks holda yangisi tuziladi
+  const pending = s.session?.number === number && s.session.at > 0 ? s.session : null;
+  const startWritten = (renew) => {
     if (current) startClock();
-    if (courseStore.get().session?.number !== number) saveSession({ number, items: courseWritten(a, lawMeta), at: 0, ok: 0 });
+    if (renew || !pending) {
+      const items = courseWritten(a, lawMeta, undefined, seenOf(number, 'w'));
+      remember(number, 'w', items.map((q) => q.text));
+      saveSession({ number, items, at: 0, ok: 0 });
+    }
     setMessage(''); setMode('written');
   };
   const finish = (kind, ok, total) => {
@@ -57,7 +66,9 @@ function Article({ number }) {
       onFinish={(ok, total) => finish('testPassed', ok, total)} onExit={() => setMode('read')} />;
   }
   if (mode === 'written') {
-    return <Written color={index} onExit={() => setMode('read')} onFinish={(ok, total) => { saveSession(null); finish('writtenPassed', ok, total); }} />;
+    if (!s.session) return null;
+    return <WrittenSet session={s.session} color={index} onSave={saveSession} onAnswer={(ok) => logAnswers('written', ok)}
+      onExit={() => setMode('read')} onFinish={(ok, total) => { saveSession(null); finish('writtenPassed', ok, total); }} />;
   }
 
   const mastered = s.mastered[number];
@@ -72,57 +83,15 @@ function Article({ number }) {
       {isChanged(number) && <p className="error">⚠ Bu modda keyin o‘zgartirilgan. lex.uz dagi amaldagi matnni o‘qing.</p>}
       <article className="card tinted" style={articleColor(index)}><pre className="lawtext">{a.body}</pre></article>
       {current && <p className="muted center">{hours === null ? `Boshlaganingizdan so‘ng ${COURSE.days} kun vaqt beriladi.` : `Qolgan vaqt: ${Math.floor(hours / 24)} kun ${hours % 24} soat`}</p>}
-      <button className="btn gold" onClick={startTests}>{current && s.testPassed ? '✓ Test topshirildi (mashq qilish)' : `${COURSE.questions} talik test`}</button>
-      <button className="btn gold" onClick={startWritten}>{current && s.writtenPassed ? '✓ Yozma topshirildi (mashq qilish)' : `${COURSE.questions} talik yozma savol`}</button>
+      <h3 className="center">Shu moddadan savol tuzish (avtomatik)</h3>
+      <button className="btn gold" onClick={startTests}>Yangi test tuzish ({COURSE.questions} ta){current && s.testPassed && ' ✓'}</button>
+      {pending && <button className="btn gold" onClick={() => startWritten(false)}>Yozmani davom ettirish ({pending.at} / {pending.items.length})</button>}
+      <button className="btn gold" onClick={() => startWritten(true)}>Yangi yozma savollar tuzish ({COURSE.questions} ta){current && s.writtenPassed && ' ✓'}</button>
       {current && isChanged(number) && <button className="btn outline" onClick={() => pass('testPassed', number, true)}>O‘tkazib yuborish (eski matn)</button>}
       {adding
         ? <QuestionForm source={{ ...lawMeta, article: number }} onDone={() => setAdding(false)} />
-        : <button className="btn outline" onClick={() => setAdding(true)}>Shu moddaga savol qo‘shish</button>}
+        : <button className="link" onClick={() => setAdding(true)}>O‘zim savol yozib qo‘shaman</button>}
       <Link className="btn outline" to="/course">Moddalar ro‘yxati</Link>
-    </div>
-  );
-}
-
-function Written({ color, onFinish, onExit }) {
-  const { session } = useStore(courseStore);
-  const [answer, setAnswer] = useState('');
-  const [result, setResult] = useState(null);
-  if (!session) return null;
-  const q = session.items[session.at];
-  const total = session.items.length;
-
-  // Natija darhol saqlanadi: ilova yopilsa ham, qayta javob berib bo‘lmaydi
-  const check = () => {
-    const r = gradeText(answer, q);
-    logAnswers('written', r.ok);
-    setResult({ ...r, expected: q.expected });
-    saveSession({ ...session, at: session.at + 1, ok: session.ok + (r.ok ? 1 : 0), last: q });
-  };
-  const shown = result ? session.last : q;
-  const number = result ? session.at : session.at + 1;
-  const advance = () => {
-    if (session.at >= total) return onFinish(session.ok, total);
-    setAnswer(''); setResult(null);
-  };
-  if (!shown) return <button className="btn gold" onClick={() => onFinish(session.ok, total)}>Natijani ko‘rish</button>;
-
-  return (
-    <div className="stack">
-      <div className="row between muted"><span>Yozma savol {number} / {total}</span><button className="link" onClick={onExit}>Moddaga qaytish</button></div>
-      <div className="card question tinted" style={articleColor(color)}>
-        <h2>{shown.text}</h2>
-        <textarea rows="5" value={answer} disabled={!!result} onChange={(e) => setAnswer(e.target.value)} placeholder="Javobingizni yozing…" />
-        {!result && <button className="btn gold" onClick={check} disabled={answer.trim().length < 2}>Tekshirish</button>}
-      </div>
-      {result && (
-        <>
-          <div className={`card feedback ${result.ok ? 'ok' : 'bad'}`} role="status">
-            <h3>{result.ok ? '✓ Qabul qilindi' : '✗ Yetarli emas'} · {result.score}%</h3>
-            <p className="pre">Matnda: {result.expected}</p>
-          </div>
-          <button className="btn gold" onClick={advance}>{session.at < total ? 'Keyingi savol' : 'Natijani ko‘rish'}</button>
-        </>
-      )}
     </div>
   );
 }

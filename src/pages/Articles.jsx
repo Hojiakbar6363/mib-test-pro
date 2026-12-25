@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import AutoPractice from '../components/AutoPractice.jsx';
 import QuestionForm from '../components/QuestionForm.jsx';
 import { Empty } from '../components/ui.jsx';
 import { DEFAULT_KEYWORDS } from '../config.js';
@@ -108,9 +109,10 @@ function Article({ doc, articles, number }) {
       <label className="check"><input type="checkbox" checked={mib} onChange={(e) => toggle('manual', e.target.checked)} />MIBga tegishli</label>
       {doc.changed?.includes(a.number) && <p className="error">⚠ Bu modda keyin o‘zgartirilgan. Amaldagi matnni lex.uz dan o‘qing.</p>}
       {doc.builtin && <Link className="btn gold" to={`/test?modda=${encodeURIComponent(a.number)}`}>Shu moddani mashq qilish</Link>}
+      <AutoPractice key={key} doc={doc} number={a.number} />
       {adding
         ? <QuestionForm source={{ docId: doc.id, lawName: doc.name, article: a.number }} onDone={() => setAdding(false)} />
-        : <button className="btn outline" onClick={() => setAdding(true)}>Shu moddadan savol tuzish</button>}
+        : <button className="link" onClick={() => setAdding(true)}>O‘zim savol yozib qo‘shaman</button>}
       <div className="grid2">
         {i > 0 ? <Link className="btn outline" replace to={go(articles[i - 1].number)}>← Oldingi</Link> : <span />}
         {i < articles.length - 1 && <Link className="btn outline" replace to={go(articles[i + 1].number)}>Keyingi →</Link>}
