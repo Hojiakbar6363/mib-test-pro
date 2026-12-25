@@ -3,7 +3,7 @@ import { lawArticles } from './generated.js';
 import { dayKey, expire } from '../utils/course.js';
 
 export const courseStore = createStore('mtp.course', {
-  mastered: {}, history: {}, startedAt: null, testPassed: false, writtenPassed: false, session: null, days: {},
+  mastered: {}, history: {}, startedAt: null, testPassed: false, writtenPassed: false, session: null, days: {}, visits: {},
 });
 
 export const currentIndex = (s) => {
@@ -22,6 +22,11 @@ const withDay = (s, change) => {
 export const logAnswers = (kind, ok) => courseStore.set((s) => withDay(s, (d) => ({
   [kind]: d[kind] + 1, [`${kind}Ok`]: d[`${kind}Ok`] + (ok ? 1 : 0),
 })));
+
+export function markVisit() {
+  const key = dayKey();
+  if (!courseStore.get().visits?.[key]) courseStore.set((s) => ({ ...s, visits: { ...s.visits, [key]: true } }));
+}
 
 export function checkDeadline() {
   const s = courseStore.get();

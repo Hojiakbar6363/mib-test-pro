@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import Attendance from '../components/Attendance.jsx';
 import { checkDeadline, courseStore, currentIndex } from '../services/course.js';
 import { isChanged, lawArticles } from '../services/generated.js';
 import { useStore } from '../services/store.js';
@@ -15,6 +16,10 @@ export default function Course() {
     <div className="stack">
       <p className="muted center">O‘zlashtirildi: <b>{done}</b> / {lawArticles.length} modda</p>
       <div className="progress"><i style={{ width: `${(current / lawArticles.length) * 100}%` }} /></div>
+      {lawArticles[current] && (
+        <Link className="btn gold" to={`/study/${encodeURIComponent(lawArticles[current].number)}`}>Davom etish: {lawArticles[current].number}-modda</Link>
+      )}
+      <Attendance />
       {lawArticles.map((a, i) => {
         const m = s.mastered[a.number];
         const body = (
@@ -23,8 +28,8 @@ export default function Course() {
             <span>
               <b>{a.number}-modda. {a.title}</b>
               <small>
-                {m ? (m.skipped ? 'O‘tkazib yuborilgan' : `✓ O‘zlashtirildi · ${new Date(m.at).toLocaleDateString('ru-RU')}`)
-                  : i === current ? 'Hozirgi modda — davom eting' : 'Yopiq'}
+                {m ? (m.skipped ? 'O‘tkazib yuborilgan' : `✓ Test va yozma o‘tildi · ${new Date(m.at).toLocaleDateString('ru-RU')}`)
+                  : i === current ? `Test: ${s.testPassed ? '✓' : '✗'} · Yozma: ${s.writtenPassed ? '✓' : '✗'}` : 'Yopiq'}
                 {isChanged(a.number) && ' · ⚠ o‘zgargan'}
               </small>
             </span>

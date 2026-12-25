@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Attendance from '../components/Attendance.jsx';
 import DailyReport from '../components/DailyReport.jsx';
 import { Empty, Stat } from '../components/ui.jsx';
 import { POINTS_PER_QUESTION } from '../config.js';
@@ -25,6 +26,7 @@ export default function Results() {
         <h3>Yozma savollar (o‘z bahoyingiz)</h3>
         <p>Ishlangan: {written.length} · To‘g‘ri: {written.filter((g) => g === 'full').length} · Qisman: {written.filter((g) => g === 'partial').length} · Noto‘g‘ri: {written.filter((g) => g === 'none').length}</p>
       </div>
+      <Attendance />
       <DailyReport />
       <h3>Tugatilgan testlar</h3>
       {!s.sessions.length && <Empty>Hali test tugatilmagan. <Link to="/test">Birinchi testni boshlang</Link></Empty>}

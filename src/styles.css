@@ -77,3 +77,13 @@ fieldset{border:0;min-width:0}legend{font-weight:600;font-size:.92rem}
 .question h2,.pre{white-space:pre-line}
 .badge.warn{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
 .tile.locked{opacity:.5}.card>.tag{display:inline-block;margin:4px 6px 0 0}
+
+/* davomat taqvimi */
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-bottom:10px}
+.calendar small{color:var(--muted)}
+.day{display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:8px;border:1px solid var(--line);font-size:.85rem;min-height:44px}
+.day i{font-style:normal;font-weight:700}
+.day.yes{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.day.no{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.day.today{outline:2px solid var(--gold);outline-offset:1px}
+.pager button:disabled{opacity:.35}

@@ -112,3 +112,21 @@ export const dayKey = (t = Date.now()) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+
+/**
+ * Bir oylik davomat: har kun uchun 'yes' (kirilgan), 'no' (kirilmagan)
+ * yoki '' (hisob boshlanishidan oldin / hali kelmagan).
+ */
+export function monthDays(year, month, visited, today = dayKey()) {
+  const first = [...visited].sort()[0] ?? today;
+  const offset = (new Date(year, month, 1).getDay() + 6) % 7; // hafta dushanbadan boshlanadi
+  const count = new Date(year, month + 1, 0).getDate();
+  const days = Array.from({ length: count }, (_, i) => {
+    const key = dayKey(new Date(year, month, i + 1).getTime());
+    let status = '';
+    if (visited.has(key)) status = 'yes';
+    else if (key >= first && key < today) status = 'no';
+    return { day: i + 1, key, status, today: key === today };
+  });
+  return { offset, days, first };
+}

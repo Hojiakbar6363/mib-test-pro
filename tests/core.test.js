@@ -1,3 +1,4 @@
+import { monthDays } from '../src/utils/course.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -92,4 +93,11 @@ test('keyingi mashqda savollar yangilanadi', async () => {
     repeats += t2.filter((q) => t1.some((x) => x.id === q.id)).length + w2.filter((q) => w1.some((x) => x.text === q.text)).length;
   }
   console.log('# takrorlanish', repeats, '/', list.length * 20);
+});
+
+test('davomat: kirilgan va kirilmagan kunlar', () => {
+  const { days, offset } = monthDays(2026, 11, new Set(['2026-12-22', '2026-12-25']), '2026-12-25');
+  const of = (n) => days[n - 1].status;
+  assert.equal(offset, 1); // 2026-12-01 seshanba
+  assert.deepEqual([of(21), of(22), of(23), of(24), of(25), of(26)], ['', 'yes', 'no', 'no', 'yes', '']);
 });
