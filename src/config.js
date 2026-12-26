@@ -1,7 +1,8 @@
 export const POINTS_PER_QUESTION = 2; // har bir to‘g‘ri javob uchun ball
 
-// Kelajakdagi server manzili. API kalitlar faqat serverda saqlanadi!
-export const API_URL = import.meta.env?.VITE_API_URL || '';
+// Baholash serveri (server/worker.js). Kalit va parol faqat serverda; parolni foydalanuvchi ilovaga o‘zi kiritadi.
+export const API_URL = import.meta.env?.VITE_API_URL || 'https://mib.xojiakbar6363.workers.dev';
+export const AI_PASS_SCORE = 70;
 
 export const DEFAULT_KEYWORDS = [
   'majburiy ijro', 'ijro hujjat', 'davlat ijrochi', 'ijro ish', 'ijro harakat',

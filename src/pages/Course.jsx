@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import AiSettings from '../components/AiSettings.jsx';
 import Attendance from '../components/Attendance.jsx';
 import { checkDeadline, courseStore, currentIndex } from '../services/course.js';
 import { isChanged, lawArticles } from '../services/generated.js';
@@ -19,6 +20,7 @@ export default function Course() {
       {lawArticles[current] && (
         <Link className="btn gold" to={`/study/${encodeURIComponent(lawArticles[current].number)}`}>Davom etish: {lawArticles[current].number}-modda</Link>
       )}
+      <AiSettings />
       <Attendance />
       {lawArticles.map((a, i) => {
         const m = s.mastered[a.number];

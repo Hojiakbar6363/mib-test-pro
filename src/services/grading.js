@@ -12,23 +12,39 @@ export function keywordCheck(answer, question) {
   };
 }
 
-/**
- * Javobni baholash. VITE_API_URL berilsa, o‘z serveringizdagi POST /grade chaqiriladi
- * (AI kaliti faqat serverda turadi). Server javobi: { score: 0..100, comment: string }.
- */
+const PASSWORD_KEY = 'mtp.ai.password';
+export const getAiPassword = () => { try { return localStorage.getItem(PASSWORD_KEY) ?? ''; } catch { return ''; } };
+export const setAiPassword = (v) => { try { v ? localStorage.setItem(PASSWORD_KEY, v) : localStorage.removeItem(PASSWORD_KEY); } catch { /* joy yo‘q */ } };
+export const aiEnabled = () => Boolean(API_URL && getAiPassword());
+
+/** Server orqali AI bahosi: { score: 0..100, comment }. Xatoda tushunarli sabab bilan Error. */
+export async function askAi({ answer, question, modelAnswer, source }) {
+  let res;
+  try {
+    res = await fetch(`${API_URL}/grade`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-App-Password': getAiPassword() },
+      body: JSON.stringify({ answer, question, modelAnswer, source }),
+      signal: AbortSignal.timeout?.(30000),
+    });
+  } catch {
+    throw new Error('Serverga ulanib bo‘lmadi (internetni tekshiring).');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) throw new Error('AI paroli noto‘g‘ri.');
+  if (data.status === 429) throw new Error('AI bepul limiti vaqtincha tugadi.');
+  if (!res.ok || typeof data.score !== 'number') throw new Error(`AI javob bermadi (kod ${data.status ?? res.status}).`);
+  return data;
+}
+
+/** Javobni baholash: AI paroli kiritilgan bo‘lsa serverda, aks holda kalit so‘zlar bo‘yicha. */
 export async function gradeAnswer(answer, question) {
   const local = keywordCheck(answer, question);
-  if (!API_URL) return local;
+  if (!aiEnabled()) return local;
   try {
-    const res = await fetch(`${API_URL}/grade`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ answer, question: question.text, modelAnswer: question.modelAnswer, source: question.source }),
-    });
-    if (!res.ok) throw new Error(String(res.status));
-    const data = await res.json();
+    const data = await askAi({ answer, question: question.text, modelAnswer: question.modelAnswer, source: question.source });
     return { ...local, method: 'ai', score: data.score, comment: data.comment };
-  } catch {
-    return { ...local, comment: 'Server javob bermadi, qurilmadagi tekshiruv ko‘rsatildi.' };
+  } catch (e) {
+    return { ...local, comment: `${e.message} Qurilmadagi tekshiruv ko‘rsatildi.` };
   }
 }

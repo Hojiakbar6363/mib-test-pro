@@ -42,7 +42,7 @@ function Task({ q }) {
           <h4>Namunaviy javob</h4>
           <p className="pre">{q.modelAnswer}</p>
           <Citation source={q.source} />
-          <p className="muted small">Ilova ma’noni baholamaydi. Javobingizni solishtirib, o‘zingiz baholang:</p>
+          <p className="muted small">{result.method === 'ai' ? 'AI xato qilishi mumkin.' : 'Bu tekshiruv ma’noni baholamaydi.'} Javobingizni solishtirib, o‘zingiz baholang:</p>
           <div className="chips">
             {GRADES.map(([v, label]) => (
               <button key={v} className={grade === v ? 'on' : ''} onClick={() => { setGrade(v); recordWritten(q.id, v); }}>{label}</button>
