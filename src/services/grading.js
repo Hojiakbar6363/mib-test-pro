@@ -25,15 +25,16 @@ export async function askAi({ answer, question, modelAnswer, source }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-App-Password': getAiPassword() },
       body: JSON.stringify({ answer, question, modelAnswer, source }),
-      signal: AbortSignal.timeout?.(30000),
+      signal: AbortSignal.timeout?.(60000),
     });
-  } catch {
-    throw new Error('Serverga ulanib bo‘lmadi (internetni tekshiring).');
+  } catch (e) {
+    throw new Error(e.name === 'TimeoutError' ? 'Server javobi kechikdi, birozdan keyin urinib ko‘ring.' : 'Serverga ulanib bo‘lmadi (internetni tekshiring).');
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) throw new Error('AI paroli noto‘g‘ri.');
+  if (data.error === 'key_format') throw new Error('Cloudflare’dagi GEMINI_API_KEY noto‘g‘ri kiritilgan.');
   if (data.status === 429) throw new Error('AI bepul limiti vaqtincha tugadi.');
-  if (!res.ok || typeof data.score !== 'number') throw new Error(`AI javob bermadi (kod ${data.status ?? res.status}).`);
+  if (!res.ok || typeof data.score !== 'number') throw new Error(`AI javob bermadi (kod ${data.status ?? res.status}). ${data.detail ?? ''}`.trim());
   return data;
 }
 
